@@ -1,0 +1,935 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080407">
+<title>The Things Darkness Whispers — For Ashi 🖤</title>
+
+<style>
+*{box-sizing:border-box}
+html{background:#080407;scroll-behavior:smooth}
+body{
+ margin:0;min-height:100vh;color:#f3e6e8;
+ font-family:Georgia,'Times New Roman',serif;
+ overflow-x:hidden;
+ background:radial-gradient(ellipse at 50% 10%,#47101f,#1b0811 45%,#080407 85%);
+}
+body:before{
+ content:"";position:fixed;inset:0;pointer-events:none;z-index:2;
+ background:radial-gradient(ellipse,transparent 30%,#0009 100%);
+}
+body.shake{animation:earthquake .35s ease}
+@keyframes earthquake{
+ 0%,100%{transform:translateX(0)}
+ 20%{transform:translateX(-3px)}
+ 40%{transform:translateX(3px)}
+ 60%{transform:translateX(-2px)}
+ 80%{transform:translateX(2px)}
+}
+
+/* NIGHT SKY */
+.stars{
+ position:fixed;inset:0;pointer-events:none;z-index:0;
+ background-image:
+ radial-gradient(1px 1px at 20% 30%,#fff 90%,transparent),
+ radial-gradient(1px 1px at 70% 20%,#fff 90%,transparent),
+ radial-gradient(2px 2px at 85% 75%,#c88b9c 90%,transparent);
+ background-size:220px 220px;
+ opacity:.35;
+ animation:starGlow 7s ease-in-out infinite alternate;
+}
+@keyframes starGlow{to{opacity:.12}}
+
+/* LIGHTNING */
+.lightning{
+ position:fixed;inset:0;z-index:10;
+ pointer-events:none;opacity:0;
+ background:rgba(225,205,255,.3);
+}
+.lightning.flash{animation:flash .65s ease-out}
+@keyframes flash{
+ 0%{opacity:0}
+ 5%{opacity:.85}
+ 12%{opacity:.08}
+ 20%{opacity:.65}
+ 29%{opacity:0}
+ 38%{opacity:.35}
+ 45%,100%{opacity:0}
+}
+.bolt{
+ position:fixed;top:0;left:50%;
+ width:5px;height:65vh;z-index:9;
+ pointer-events:none;opacity:0;
+ background:#f8e9ff;
+ box-shadow:0 0 12px #fff,0 0 30px #c59bff,0 0 65px #9a63ff;
+ clip-path:polygon(45% 0,100% 0,53% 34%,86% 34%,10% 100%,39% 44%,15% 44%);
+}
+.bolt.show{animation:bolt .7s ease-out}
+@keyframes bolt{
+ 0%,100%{opacity:0}
+ 8%{opacity:1}
+ 18%{opacity:.1}
+ 28%{opacity:1}
+ 42%{opacity:0}
+}
+.branch{
+ position:fixed;top:0;width:3px;height:48vh;
+ z-index:9;pointer-events:none;opacity:0;
+ background:#e9d8ff;
+ box-shadow:0 0 15px #c6a4ff,0 0 35px #a06cff;
+ clip-path:polygon(40% 0,100% 0,60% 35%,100% 35%,0 100%,35% 40%,0 40%);
+}
+.branch.show{animation:bolt .65s ease-out}
+.redflash{
+ position:fixed;inset:0;z-index:8;
+ pointer-events:none;opacity:0;
+ background:rgba(139,9,39,.2);
+}
+.redflash.show{animation:redFlash .8s ease-out}
+@keyframes redFlash{
+ 0%,100%{opacity:0}
+ 15%{opacity:.8}
+ 35%{opacity:.15}
+ 55%{opacity:.5}
+ 70%{opacity:0}
+}
+
+/* AMBIENT FOG */
+.fog{
+ position:fixed;left:-50%;width:200%;height:35vh;
+ z-index:1;pointer-events:none;filter:blur(35px);
+ opacity:.18;
+ background:radial-gradient(ellipse,#8c1734 0%,transparent 70%);
+ animation:fogMove 25s ease-in-out infinite alternate;
+}
+.fog.one{top:20%}
+.fog.two{
+ bottom:5%;animation-duration:30s;
+ animation-direction:alternate-reverse;
+}
+@keyframes fogMove{
+ from{transform:translate3d(-12%,0,0) scale(.9)}
+ to{transform:translate3d(12%,0,0) scale(1.2)}
+}
+
+/* RAIN */
+.rain{
+ position:fixed;inset:-30% 0;z-index:3;
+ pointer-events:none;opacity:.25;
+ background-image:linear-gradient(
+  110deg,transparent 45%,#d4c4d433 49%,transparent 53%
+ );
+ background-size:5px 32px;
+ animation:rainMove .4s linear infinite;
+}
+.rain.heavy{
+ opacity:.4;background-size:3px 23px;
+ animation-duration:.25s;
+}
+@keyframes rainMove{to{background-position:0 32px}}
+
+/* SOFT CINEMATIC TRANSITION FOG */
+.smoke{
+ position:fixed;inset:-25%;z-index:20;
+ pointer-events:none;visibility:hidden;
+ opacity:0;overflow:hidden;contain:paint;
+}
+.smoke:before,.smoke:after{
+ content:"";position:absolute;inset:-15%;
+ border-radius:50%;opacity:0;
+ will-change:transform,opacity;
+}
+.smoke:before{
+ background:
+ radial-gradient(ellipse at 15% 85%,#8e526b44,transparent 48%),
+ radial-gradient(ellipse at 55% 90%,#bd718855,transparent 50%),
+ radial-gradient(ellipse at 90% 75%,#77405244,transparent 48%),
+ radial-gradient(ellipse at 45% 55%,#c5a0aa33,transparent 60%);
+ filter:blur(32px);
+}
+.smoke:after{
+ background:
+ radial-gradient(ellipse at 25% 70%,#d1aab744,transparent 45%),
+ radial-gradient(ellipse at 75% 80%,#75405233,transparent 48%),
+ radial-gradient(ellipse at 50% 45%,#b8788d44,transparent 58%);
+ filter:blur(42px);
+}
+.smoke.active{
+ visibility:visible;
+ animation:fogSmooth 5.5s cubic-bezier(.4,0,.2,1) forwards;
+}
+.smoke.active:before{
+ animation:fogCloudOne 5.5s cubic-bezier(.4,0,.2,1) forwards;
+}
+.smoke.active:after{
+ animation:fogCloudTwo 5.5s cubic-bezier(.4,0,.2,1) forwards;
+}
+@keyframes fogSmooth{
+ 0%{opacity:0}
+ 35%{opacity:.25}
+ 55%{opacity:.52}
+ 68%{opacity:.52}
+ 100%{opacity:0;visibility:hidden}
+}
+@keyframes fogCloudOne{
+ 0%{opacity:0;transform:translate3d(-5%,35%,0) scale(.85)}
+ 45%{opacity:.65;transform:translate3d(2%,0,0) scale(1.15)}
+ 70%{opacity:.7;transform:translate3d(-2%,-5%,0) scale(1.3)}
+ 100%{opacity:0;transform:translate3d(5%,-18%,0) scale(1.5)}
+}
+@keyframes fogCloudTwo{
+ 0%{opacity:0;transform:translate3d(5%,40%,0) scale(.9)}
+ 45%{opacity:.5;transform:translate3d(-3%,2%,0) scale(1.2)}
+ 70%{opacity:.6;transform:translate3d(3%,-5%,0) scale(1.4)}
+ 100%{opacity:0;transform:translate3d(-5%,-18%,0) scale(1.6)}
+}
+
+/* CHAPTERS */
+main{
+ position:relative;z-index:4;
+ width:min(92%,720px);
+ margin:auto;padding:35px 0 55px;
+}
+.page{
+ display:none;min-height:76vh;
+ align-items:center;justify-content:center;
+ flex-direction:column;text-align:center;
+ opacity:0;transform:translateY(12px) scale(.99);
+}
+.page.active{
+ display:flex;
+ animation:chapterSmoothIn 1.8s cubic-bezier(.22,.61,.36,1) both;
+}
+.page.leaving{
+ animation:chapterSmoothOut 1.5s cubic-bezier(.4,0,.2,1) both;
+}
+@keyframes chapterSmoothIn{
+ 0%{opacity:0;transform:translateY(12px) scale(.99)}
+ 100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes chapterSmoothOut{
+ 0%{opacity:1;transform:translateY(0) scale(1)}
+ 100%{opacity:0;transform:translateY(-8px) scale(1.01)}
+}
+
+/* TEXT AND CARDS */
+.small{
+ color:#bd7b8c;font:10px Arial,sans-serif;
+ letter-spacing:5px;text-transform:uppercase;
+}
+h1{
+ font-size:clamp(43px,10vw,78px);line-height:1.05;
+ font-weight:normal;color:#f5e5e9;
+ text-shadow:0 0 35px #a51c3e88;margin:20px 0;
+}
+h2{
+ font-size:clamp(30px,7vw,48px);
+ font-weight:normal;color:#e5b2bf;
+}
+.subtitle{color:#d0a7b2;font-style:italic;font-size:18px}
+.rose{
+ font-size:55px;margin:20px;
+ animation:roseGlow 3s ease-in-out infinite alternate;
+}
+@keyframes roseGlow{
+ from{filter:drop-shadow(0 0 5px #a51c3e)}
+ to{filter:drop-shadow(0 0 22px #ed315b)}
+}
+.card{
+ width:100%;padding:clamp(25px,6vw,55px);
+ background:linear-gradient(145deg,#250b16ed,#10070df5);
+ border:1px solid #92374d77;
+ box-shadow:0 20px 80px #000c,inset 0 0 40px #8d19301c;
+ position:relative;overflow:hidden;
+}
+.card:before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(110deg,transparent 35%,#ffffff08 50%,transparent 65%);
+ transform:translateX(-100%);
+ animation:cardShine 10s ease-in-out infinite;
+}
+@keyframes cardShine{20%,100%{transform:translateX(100%)}}
+.poem{
+ font-size:clamp(19px,4.3vw,23px);
+ line-height:2;color:#f1dfe4;position:relative;
+}
+.poem p{margin:0 0 28px}
+.line{width:100px;height:1px;background:#a54b62;margin:25px auto}
+.text{
+ max-width:570px;color:#e8d0d7;
+ font-size:20px;line-height:1.9;
+}
+.secret{
+ display:none;padding:clamp(25px,6vw,45px);
+ border-top:1px solid #934257;border-bottom:1px solid #934257;
+ margin-top:25px;font-style:italic;
+ font-size:clamp(19px,4.5vw,23px);
+ line-height:2;color:#f0c6d1;
+ text-align:left;
+}
+.secret.show{display:block;animation:chapterSmoothIn 1s ease both}
+.signature{
+ font-size:22px;font-style:italic;
+ color:#d99aaa;line-height:1.9;
+}
+button{
+ background:linear-gradient(120deg,#591124,#9b2847);
+ color:#fff;border:1px solid #c26c81;
+ padding:15px 25px;margin:15px 5px;
+ cursor:pointer;font:11px Arial,sans-serif;
+ letter-spacing:2px;text-transform:uppercase;
+ transition:background .3s,box-shadow .3s,transform .3s;
+}
+button:hover{
+ background:#a52b4c;
+ box-shadow:0 0 25px #a52b4c66;
+ transform:translateY(-2px);
+}
+button:active{transform:scale(.97)}
+footer{
+ text-align:center;font:10px Arial,sans-serif;
+ letter-spacing:3px;color:#936b78;margin-top:30px;
+}
+
+/* GOTHIC ROSE COVER */
+#p1{
+ position:relative;isolation:isolate;
+ min-height:88vh;padding:45px 15px;overflow:hidden;
+ background:
+  radial-gradient(ellipse at 50% 38%,#65102788 0%,transparent 43%),
+  radial-gradient(ellipse at 10% 80%,#400817 0%,transparent 50%),
+  linear-gradient(180deg,#090308 0%,#210611 48%,#080307 100%);
+}
+#p1:before{
+ content:"";position:absolute;inset:0;z-index:-1;
+ background:
+  linear-gradient(180deg,transparent 55%,#080307 100%),
+  radial-gradient(circle at 50% 35%,transparent 10%,#0008 90%);
+}
+#p1:after{
+ content:"";position:absolute;width:240px;height:240px;
+ top:15%;left:50%;transform:translateX(-50%);
+ border-radius:50%;background:#a20e35;
+ filter:blur(100px);opacity:.2;z-index:-1;
+ animation:moonPulse 6s ease-in-out infinite alternate;
+}
+@keyframes moonPulse{
+ to{opacity:.4;transform:translateX(-50%) scale(1.25)}
+}
+.cover-rose{
+ width:min(68vw,310px);height:auto;
+ margin:5px auto 15px;display:block;overflow:visible;
+ filter:drop-shadow(0 0 12px #bd173f99) drop-shadow(0 0 38px #8d092d66);
+ animation:roseFloat 6s ease-in-out infinite;
+}
+@keyframes roseFloat{
+ 0%,100%{transform:translateY(0) rotate(-2deg)}
+ 50%{transform:translateY(-9px) rotate(2deg)}
+}
+#p1 h1{
+ text-shadow:0 0 10px #a31b3c,0 0 35px #8c0b2c,0 0 70px #510619;
+ letter-spacing:1px;
+}
+#p1 .small{color:#e3a0b1;text-shadow:0 0 12px #c51b48}
+#p1 .subtitle{color:#e7b8c3;letter-spacing:2px}
+.cover-frame{
+ position:absolute;inset:13px;
+ border:1px solid #a43b5366;pointer-events:none;
+}
+.cover-frame:before,.cover-frame:after{
+ content:"✦";position:absolute;color:#c35a73;font-size:22px;
+}
+.cover-frame:before{top:8px;left:10px}
+.cover-frame:after{bottom:8px;right:10px}
+.cover-quote{
+ color:#d9a4b1;font-style:italic;
+ font-size:15px;letter-spacing:1px;margin:10px 0 20px;
+}
+
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{
+  animation-duration:.01ms!important;
+  animation-iteration-count:1!important;
+  scroll-behavior:auto!important;
+ }
+ .rain,.fog{display:none}
+}
+</style>
+</head>
+
+<body>
+<div class="stars"></div>
+<div class="fog one"></div>
+<div class="fog two"></div>
+<div class="rain" id="rain"></div>
+<div class="lightning" id="lightning"></div>
+<div class="redflash" id="redflash"></div>
+<div class="bolt" id="bolt"></div>
+<div class="branch" id="branch1"></div>
+<div class="branch" id="branch2"></div>
+<div class="smoke" id="smoke"></div>
+
+<main>
+
+<!-- CHAPTER 1 -->
+<section class="page active" id="p1">
+<div class="cover-frame"></div>
+<div class="small">A story written after midnight</div>
+
+<svg class="cover-rose" viewBox="0 0 320 350"
+ xmlns="http://www.w3.org/2000/svg"
+ role="img" aria-label="A dark crimson rose with thorns">
+<defs>
+ <radialGradient id="petal" cx="40%" cy="35%">
+  <stop offset="0%" stop-color="#f05a77"/>
+  <stop offset="45%" stop-color="#a20e36"/>
+  <stop offset="100%" stop-color="#310512"/>
+ </radialGradient>
+ <linearGradient id="stem" x1="0" x2="1">
+  <stop stop-color="#102d1c"/>
+  <stop offset="50%" stop-color="#477348"/>
+  <stop offset="100%" stop-color="#07150d"/>
+ </linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+
+<ellipse cx="160" cy="125" rx="105" ry="95"
+ fill="#c01845" opacity=".22" filter="url(#glow)"/>
+
+<path d="M159 160 C155 215 174 275 148 337"
+ fill="none" stroke="url(#stem)" stroke-width="9" stroke-linecap="round"/>
+
+<path d="M158 220 L126 200 L155 230Z" fill="#668052"/>
+<path d="M165 268 L194 245 L169 279Z" fill="#668052"/>
+
+<path d="M155 260 C90 205 62 246 145 278 Q160 278 155 260"
+ fill="#183d26" stroke="#59784b" stroke-width="2"/>
+<path d="M161 296 C220 243 254 281 169 315 Q158 312 161 296"
+ fill="#183d26" stroke="#59784b" stroke-width="2"/>
+
+<path d="M160 155 C80 165 63 100 105 62 C125 34 155 49 160 70
+ C173 28 227 37 239 78 C264 132 216 163 160 155Z"
+ fill="url(#petal)" stroke="#e05a78" stroke-width="2"/>
+
+<path d="M160 150 C93 130 102 73 143 70 C171 65 185 96 160 111
+ C195 69 231 103 214 132 C202 155 178 161 160 150Z"
+ fill="#8f0d32" stroke="#d64a6b" stroke-width="2"/>
+
+<path d="M160 145 C127 125 132 90 159 88 C184 87 191 111 170 122
+ C196 109 207 139 184 151 C171 159 164 151 160 145Z"
+ fill="#d12b53" stroke="#f47b91" stroke-width="2"/>
+
+<path d="M160 132 C143 115 155 98 169 105 C185 113 175 130 160 132Z"
+ fill="#f16b85"/>
+
+<path d="M104 91 Q125 50 151 76 Q118 85 122 121Z"
+ fill="#4c061b" opacity=".65"/>
+<path d="M215 89 Q231 119 192 145 Q216 110 194 91Z"
+ fill="#4c061b" opacity=".55"/>
+
+<path d="M150 181 L138 165 L153 175Z" fill="#78905c"/>
+<path d="M165 205 L178 190 L169 212Z" fill="#78905c"/>
+<path d="M135 91 Q146 75 156 84"
+ fill="none" stroke="#ff9aab" stroke-width="3"
+ stroke-linecap="round" opacity=".7"/>
+</svg>
+
+<h1>The Things<br>Darkness Whispers</h1>
+<p class="subtitle">A dark little fairytale, written for my Ashi</p>
+<div class="line"></div>
+<p class="cover-quote">
+ “Even the darkest night would blush<br>
+ if it knew how beautifully you shine.”
+</p>
+<button onclick="go(2)">Enter the darkness</button>
+</section>
+
+<!-- CHAPTER 2 -->
+<section class="page" id="p2">
+<div class="small">Chapter I · The Girl in My Midnight Thoughts</div>
+<h2>The Midnight Garden</h2>
+<div class="card">
+<div class="rose">🥀</div>
+<div class="poem">
+<p>
+The moon has secrets it never tells,<br>
+the roses hide their sweetest spells.<br>
+But if the night could speak of grace,<br>
+it would whisper softly of your face.
+</p>
+<p>
+I'd steal a moment just to hear you laugh,<br>
+and save your jokes in photographs.<br>
+I'd tease you gently just to see that smile,<br>
+then wish that moment could last a while.
+</p>
+<p>
+And when your hair falls across your eyes,<br>
+I swear the whole world quietly dies.<br>
+Not every beautiful thing needs a crown;<br>
+sometimes a girl simply turns night upside down.
+</p>
+<p>
+Oh, my little lily, don't ever change,<br>
+your playful heart is beyond my range.<br>
+Your stubborn ways, your sweetest art,<br>
+all these little things have found my heart.
+</p>
+</div>
+</div>
+<button onclick="go(3)">Turn the page</button>
+</section>
+
+<!-- CHAPTER 3 -->
+<section class="page" id="p3">
+<div class="small">Chapter II · A Sweet Little Temptation</div>
+<h2>A Beautiful Mystery</h2>
+<div class="card">
+<div class="poem">
+<p>
+There's a dangerous charm in your little smile,<br>
+the kind that keeps my thoughts occupied for a while.<br>
+One playful look, one teasing line,<br>
+and suddenly the whole night feels like mine.
+</p>
+<p>
+I wonder if you know what you do,<br>
+when you laugh and pretend you have no clue.<br>
+That little attitude, that mischievous way,<br>
+could make even the moon forget what to say.
+</p>
+<p>
+I'd choose your stories over a anything,<br>
+your random conversations when the nights grow long.<br>
+I'd listen to your dreams, your worries and your fears,<br>
+and remind you that you never have to hide your tears.
+</p>
+<p>
+I don't need a flawless princess from a fairytale,<br>
+I want the real girl behind every detail.<br>
+The one who jokes, who argues, who sometimes gets shy,<br>
+the one whose expressions say more than words can imply.
+</p>
+<p>
+And if I get to be a page in your story someday,<br>
+I'll make it a gentle one, in my own little way.
+</p>
+</div>
+</div>
+<button onclick="go(4)">Continue, my princess</button>
+</section>
+
+<!-- CHAPTER 4 -->
+<section class="page" id="p4">
+<div class="small">Chapter III · A Letter From the Heart</div>
+<h2>Behind the Black Envelope</h2>
+<div class="rose">✉️</div>
+<p class="text">
+There's something I've kept between these lines.<br>
+A little confession, meant only for you.
+</p>
+<button onclick="reveal()">Break the seal, princess</button>
+
+<div class="card secret" id="secret">
+My dearest Ashi, my little lily... 🖤
+
+<br><br>
+
+If I could write down every thought that reminds me of you,
+I think I'd need an entire library.
+And somehow, even that wouldn't be enough.
+
+<br><br>
+
+You have this ridiculously adorable way of making ordinary
+moments feel special. Your teasing, your random jokes,
+your little expressions, your laugh...
+I don't think you realise how much happiness
+can hide inside such tiny things.
+
+<br><br>
+
+Sometimes I imagine sitting beside you on a quiet evening,
+watching you talk about absolutely anything.
+I'd probably tease you a little, you'd give me that look,
+and I'd pretend I wasn't smiling.
+But honestly, I'd be enjoying every second.
+
+<br><br>
+
+And your smile...
+Oh, that beautiful little smile.
+If I could keep one moment in a glass garden,
+somewhere safe from time,
+it would be a moment when you're genuinely happy.
+
+<br><br>
+
+But listen to me, princess.
+
+<br><br>
+
+You don't have to be cheerful every moment.
+You don't have to pretend that everything is okay
+just to make the world comfortable.
+I will always try to make you happy my lily 
+  no matter what will happen to me but still
+  i always wish to see your smile 
+
+<br><br>
+
+I like you when you're playful.
+I like you when you're stubborn.
+I like your dramatic little reactions,
+your unexpected jokes,
+and even those moments when you act like
+you don't care about anything.
+
+<br><br>
+
+I like you as you are.
+Not some imaginary perfect version of you.
+You.
+
+<br><br>
+
+And I don't want to be someone who makes
+your world smaller.
+I want to be someone whose presence feels gentle,
+whose words make you smile,
+and whose care never feels like a cage.
+
+<br><br>
+
+If you ever let me become your favourite person,
+I'll consider that a privilege,
+not something I'm entitled to.
+
+<br><br>
+
+I'd rather earn your trust slowly
+than ask for a place in your heart
+that you aren't ready to give.
+
+<br><br>
+
+So here's my little confession...
+
+<br><br>
+
+Out of all the beautiful things midnight could bring,
+I'd still be happiest if it brought me
+one more conversation with you.
+
+<br><br>
+
+You're my favourite little mystery,
+my purple-lily kind of magic,
+and the girl who makes my darkest poems
+sound a little more romantic.
+
+<br><br>
+
+Never forget how precious you are, Ashi.
+Especially on the days you struggle to see it yourself.
+
+<br><br>
+
+With all my tenderness,<br>
+your uv. 🖤
+</div>
+
+<button onclick="go(5)">One last chapter</button>
+</section>
+
+<!-- CHAPTER 5 -->
+<section class="page" id="p5">
+<div class="small">The Final Chapter · A Promise Beneath the Moon</div>
+<div class="rose">🥀</div>
+<h1>My Midnight Girl</h1>
+<div class="card">
+<div class="poem">
+<p>
+If I could ask the moon for one little thing,<br>
+I'd ask it to protect your beautiful spring.<br>
+To keep your smile when the days turn grey,<br>
+and send you a little warmth along the way.
+</p>
+<p>
+I'd write your name where the roses grow,<br>
+beneath the silver moon's gentle glow.<br>
+Not to claim you, not to make you mine,<br>
+but to celebrate a heart as lovely as thine.
+</p>
+<p>
+When you're happy, I hope you laugh out loud.<br>
+When you're sad, you needn't pretend to be proud.<br>
+When life gets heavy, take your time to breathe;<br>
+you deserve the same kindness you give so freely.
+</p>
+<p>
+And if our paths keep meeting under midnight skies,<br>
+I'll keep finding new reasons to admire your eyes.<br>
+No grand fairytale, no impossible vow;<br>
+just a little more care, starting right now.
+</p>
+</div>
+<div class="line"></div>
+<div class="signature">
+To my little lily, Ashi...<br><br>
+
+You are not just a pretty chapter.<br>
+You're the unexpected plot twist<br>
+I'd happily read a thousand times.<br><br>
+
+Stay playful. Stay stubborn.<br>
+Keep that beautiful personality.<br>
+Never dim your own light.<br><br>
+
+Forever your uv. 🖤
+</div>
+</div>
+
+<p class="subtitle">
+Somewhere between darkness and roses,<br>
+there will always be a little poetry for you.
+</p>
+<button onclick="go(1)">Read our story again</button>
+</section>
+
+<footer>WRITTEN IN MIDNIGHT · SEALED WITH ROSES</footer>
+</main>
+
+<script>
+/* SMOOTH CHAPTER NAVIGATION */
+let changing=false;
+
+function go(n){
+ if(changing)return;
+
+ const current=document.querySelector('.page.active');
+ const next=document.getElementById('p'+n);
+
+ if(!current||!next||current===next)return;
+
+ changing=true;
+
+ const smoke=document.getElementById('smoke');
+
+ playSmokeSound();
+
+ next.style.display='flex';
+ next.style.opacity='0';
+
+ smoke.classList.remove('active');
+ void smoke.offsetWidth;
+ smoke.classList.add('active');
+
+ current.classList.add('leaving');
+
+ setTimeout(()=>{
+  current.classList.remove('active','leaving');
+  current.style.display='none';
+
+  next.classList.add('active');
+  window.scrollTo(0,0);
+ },2800);
+
+ setTimeout(()=>{
+  smoke.classList.remove('active');
+  changing=false;
+ },5600);
+}
+
+/* SECRET LETTER */
+function reveal(){
+ const letter=document.getElementById('secret');
+ letter.classList.toggle('show');
+
+ if(letter.classList.contains('show')){
+  setTimeout(()=>{
+   letter.scrollIntoView({behavior:'smooth',block:'nearest'});
+  },150);
+ }
+}
+
+/* TRANSITION SOUND */
+let audioContext;
+
+function playSmokeSound(){
+ try{
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx)return;
+
+  if(!audioContext)audioContext=new AudioCtx();
+
+  const ctx=audioContext;
+  if(ctx.state==='suspended')ctx.resume();
+
+  const now=ctx.currentTime;
+  const duration=5.3;
+
+  const bass=ctx.createOscillator();
+  const bassGain=ctx.createGain();
+
+  bass.type='sine';
+  bass.frequency.setValueAtTime(55,now);
+  bass.frequency.exponentialRampToValueAtTime(32,now+4.8);
+
+  bassGain.gain.setValueAtTime(.001,now);
+  bassGain.gain.linearRampToValueAtTime(.13,now+2.5);
+  bassGain.gain.setValueAtTime(.1,now+3.2);
+  bassGain.gain.exponentialRampToValueAtTime(.001,now+duration);
+
+  bass.connect(bassGain);
+  bassGain.connect(ctx.destination);
+  bass.start(now);
+  bass.stop(now+duration);
+
+  const length=Math.floor(ctx.sampleRate*duration);
+  const buffer=ctx.createBuffer(1,length,ctx.sampleRate);
+  const data=buffer.getChannelData(0);
+
+  for(let i=0;i<length;i++){
+   data[i]=Math.random()*2-1;
+  }
+
+  const noise=ctx.createBufferSource();
+  noise.buffer=buffer;
+
+  const filter=ctx.createBiquadFilter();
+  filter.type='lowpass';
+  filter.frequency.setValueAtTime(180,now);
+  filter.frequency.exponentialRampToValueAtTime(1000,now+2.5);
+  filter.frequency.exponentialRampToValueAtTime(220,now+duration);
+
+  const volume=ctx.createGain();
+  volume.gain.setValueAtTime(.001,now);
+  volume.gain.linearRampToValueAtTime(.14,now+2.5);
+  volume.gain.setValueAtTime(.11,now+3.2);
+  volume.gain.exponentialRampToValueAtTime(.001,now+duration);
+
+  noise.connect(filter);
+  filter.connect(volume);
+  volume.connect(ctx.destination);
+
+  noise.start(now);
+  noise.stop(now+duration);
+
+ }catch(e){
+  console.log('Transition sound unavailable');
+ }
+}
+
+/* LIGHTNING */
+const lightning=document.getElementById('lightning');
+const bolt=document.getElementById('bolt');
+const redflash=document.getElementById('redflash');
+
+const branches=[
+ document.getElementById('branch1'),
+ document.getElementById('branch2')
+];
+
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function flashStorm(){
+ if(reduced)return;
+
+ lightning.classList.remove('flash');
+ bolt.classList.remove('show');
+ redflash.classList.remove('show');
+ branches.forEach(b=>b.classList.remove('show'));
+
+ void lightning.offsetWidth;
+
+ const x=15+Math.random()*70;
+ bolt.style.left=x+'%';
+ branches[0].style.left=(x-12)+'%';
+ branches[1].style.left=(x+12)+'%';
+
+ lightning.classList.add('flash');
+ bolt.classList.add('show');
+
+ if(Math.random()>.4){
+  branches.forEach((b,i)=>{
+   setTimeout(()=>b.classList.add('show'),i*100);
+  });
+ }
+
+ if(Math.random()>.55)redflash.classList.add('show');
+
+ if(Math.random()>.8){
+  document.body.classList.add('shake');
+  setTimeout(()=>document.body.classList.remove('shake'),400);
+ }
+
+ setTimeout(()=>{
+  lightning.classList.remove('flash');
+  bolt.classList.remove('show');
+  redflash.classList.remove('show');
+  branches.forEach(b=>b.classList.remove('show'));
+ },850);
+}
+
+function scheduleStorm(){
+ if(reduced)return;
+ flashStorm();
+ setTimeout(scheduleStorm,2500+Math.random()*4500);
+}
+
+if(!reduced)setTimeout(scheduleStorm,1500);
+
+/* RAIN */
+if(!reduced){
+ const rain=document.getElementById('rain');
+
+ function heavyRain(){
+  rain.classList.add('heavy');
+  setTimeout(()=>rain.classList.remove('heavy'),2500);
+  setTimeout(heavyRain,10000+Math.random()*10000);
+ }
+
+ setTimeout(heavyRain,4000);
+}
+
+/* FALLING PETALS */
+if(!reduced){
+ const flowers=['🥀','❧','✿','♥'];
+
+ for(let i=0;i<9;i++){
+  const el=document.createElement('span');
+  el.textContent=flowers[i%flowers.length];
+
+  Object.assign(el.style,{
+   position:'fixed',
+   top:'-30px',
+   left:Math.random()*100+'vw',
+   zIndex:'3',
+   pointerEvents:'none',
+   color:'#b93655',
+   textShadow:'0 0 10px #a91e42',
+   fontSize:(12+Math.random()*13)+'px',
+   animation:'fall '+(18+Math.random()*15)+'s linear infinite',
+   animationDelay:(-Math.random()*25)+'s',
+   willChange:'transform'
+  });
+
+  document.body.appendChild(el);
+ }
+}
+</script>
+
+<style>
+@keyframes fall{
+ to{
+  transform:translate3d(55px,110vh,0) rotate(400deg);
+  opacity:0;
+ }
+}
+</style>
+
+</body>
+</html>
